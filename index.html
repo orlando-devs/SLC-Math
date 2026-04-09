@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Evaluasi Matematika Kelas 9</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- MathJax for Mathematical Formulas rendering -->
+    <script>
+        MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script type="text/javascript" id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+    <!-- Canvas Confetti for winning effect -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-title {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* Animated Background Elements */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            animation: float 20s infinite alternate ease-in-out;
+        }
+        .orb-1 { width: 400px; height: 400px; background: rgba(56, 189, 248, 0.15); top: -100px; left: -100px; }
+        .orb-2 { width: 500px; height: 500px; background: rgba(168, 85, 247, 0.15); bottom: -150px; right: -100px; animation-delay: -5s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 50px) scale(1.1); }
+        }
+
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.4); }
+
+        /* Loading Bar Styles */
+        .loading-bar-container {
+            width: 100%;
+            max-width: 300px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 0 auto 10px auto;
+            position: relative;
+        }
+        
+        .loading-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #a855f7);
+            border-radius: 10px;
+            transition: width 0.1s ease-out;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.6);
+        }
+
+        .loading-text-pct {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #38bdf8;
+            margin-bottom: 2rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .text-fade {
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        /* Selected Option Style */
+        .selected-option {
+            border-color: #38bdf8 !important;
+            background: rgba(56, 189, 248, 0.15) !important;
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+        }
+
+        /* Whiteboard Overlay */
+        #whiteboard-container {
+            transition: opacity 0.3s ease;
+        }
+
+        /* Post-Loading Entrance Animation */
+        @keyframes popBounce {
+            0% { opacity: 0; transform: scale(0.8) translateY(30px); }
+            60% { opacity: 1; transform: scale(1.02) translateY(-5px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop-bounce {
+            animation: popBounce 1s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        /* ================= FLIP CARD CSS FOR SKETCH LAYOUT ================= */
+        .flip-card-container {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        /* Saat diklik, class 'flipped' ditambahkan via JS */
+        .flip-card-container.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            text-align: center;
+        }
+        .flip-card-front {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .flip-card-front:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+        }
+        .flip-card-back {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.9), rgba(168, 85, 247, 0.9));
+            color: white;
+            transform: rotateY(180deg);
+            border: 1px solid rgba(255,255,255,0.3);
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.4);
+        }
+
+        /* Hover animation custom for arc layout */
+        .hover-lift:hover { transform: translateY(-10px) scale(1.05); }
+
+        /* ================= PRINT STYLES ================= */
+        @media print {
+            body { background: white !important; color: black !important; }
+            .bg-orb, .no-print, #whiteboard-container { display: none !important; }
+            .glass-panel {
+                background: white !important;
+                border: 4px double #1e293b !important;
+                box-shadow: none !important;
+                backdrop-filter: none !important;
+                color: black !important;
+            }
+            #result-screen {
+                width: 100% !important; height: 100vh !important; display: flex !important;
+                flex-direction: column !important; justify-content: center !important;
+                align-items: center !important; padding: 40px !important; border-radius: 0 !important;
+            }
+            .text-white, .text-slate-200, .text-slate-300, .text-slate-400 { color: #1e293b !important; }
+            #score-circle { background: white !important; border-color: #1e293b !important; }
+            #final-score { color: #1e293b !important; }
+            .bg-slate-800\/50 { background: transparent !important; border: 1px solid #cbd5e1 !important; }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fixed inset-0 z-[100] bg-[#0f172a] flex flex-col items-center justify-center text-center p-6 transition-opacity duration-500">
+        <div class="w-full flex flex-col items-center mb-4">
+            <i class="fa-solid fa-square-root-variable text-5xl text-blue-400 mb-6 drop-shadow-[0_0_15px_rgba(56,189,248,0.5)]"></i>
+            <div class="loading-bar-container"><div id="loading-bar-fill" class="loading-bar-fill"></div></div>
+            <div id="loading-pct" class="loading-text-pct">0%</div>
+        </div>
+        <h1 id="loading-main-text" class="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500 mb-6 max-w-4xl leading-tight font-title text-fade opacity-100 min-h-[120px] flex items-center justify-center">
+            Selamat Datang di Platform Evaluasi Matematika
+        </h1>
+    </div>
+
+    <!-- Background Orbs -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <!-- Main Container -->
+    <div class="w-full max-w-4xl relative z-10">
+
+        <!-- ================= WELCOME SCREEN (New Arc Layout) ================= -->
+        <div id="welcome-screen" class="glass-panel rounded-3xl p-6 md:p-8 text-center opacity-0">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">
+                Evaluasi Kompetensi Matematika
+            </h1>
+            <p class="text-slate-300 text-sm md:text-base mb-2 max-w-2xl mx-auto">
+                Program pengujian analitik kelas 9. Klik kartu materi di bawah ini untuk melihat kisi-kisi sebelum memulai!
+            </p>
+
+            <!-- ARC LAYOUT CONTAINER (Based on Paint Sketch) -->
+            <div class="relative w-full h-[320px] md:h-[350px] mx-auto mt-6 mb-8 overflow-hidden rounded-2xl bg-slate-900/40 border border-slate-700/50 shadow-inner">
+                
+                <!-- The Curved Line (SVG) -->
+                <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-50" viewBox="0 0 800 350" preserveAspectRatio="none">
+                    <!-- Q: x1,y1 (control point), x2,y2 (end point) -->
+                    <path d="M -50,280 Q 400,20 850,280" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="12 12"/>
+                </svg>
+
+                <!-- Graduation Cap (Center Top) -->
+                <div class="absolute left-1/2 -translate-x-1/2 top-[20px] z-10 flex flex-col items-center hover-lift transition-transform">
+                    <div class="p-5 md:p-6 rounded-2xl bg-slate-800 border-2 border-blue-400/50 shadow-[0_0_30px_rgba(56,189,248,0.4)]">
+                        <i class="fa-solid fa-graduation-cap text-5xl md:text-6xl text-blue-400 animate-pulse"></i>
+                    </div>
+                </div>
+
+                <!-- Box 1: SPLDV (Left Arc) -->
+                <div class="flip-card-container absolute left-[2%] sm:left-[10%] md:left-[15%] top-[140px] md:top-[160px] w-[110px] sm:w-[130px] md:w-[160px] h-[130px] md:h-[150px] -rotate-12 hover:rotate-0 transition-transform duration-300 z-20" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <i class="fa-solid fa-calculator text-blue-400 text-2xl md:text-3xl mb-2"></i>
+                            <h3 class="font-bold text-slate-200 text-xs md:text-sm">SPLDV</h3>
+                            <p class="text-[10px] text-blue-400 mt-2 font-bold animate-pulse">Klik Putar <i class="fa-solid fa-rotate"></i></p>
+                        </div>
+                        <div class="flip-card-back">
+                            <i class="fa-solid fa-calculator text-white text-xl mb-1 opacity-50"></i>
+                            <h3 class="font-bold text-white text-sm mb-1 border-b border-white/30 pb-1">Materi</h3>
+                            <p class="text-[10px] md:text-xs text-blue-100">Memecahkan dua variabel dengan metode Substitusi & Eliminasi secara logis.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Box 2: Geometri (Center Arc, Under Cap) -->
+                <div class="flip-card-container absolute left-1/2 -translate-x-1/2 top-[160px] md:top-[180px] w-[120px] sm:w-[140px] md:w-[170px] h-[140px] md:h-[160px] hover-lift transition-transform duration-300 z-30" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front border-purple-500/50 shadow-[0_0_15px_rgba(168,85,247,0.2)] bg-slate-800">
+                            <i class="fa-solid fa-cube text-purple-400 text-3xl md:text-4xl mb-2"></i>
+                            <h3 class="font-bold text-slate-200 text-xs md:text-sm">Geometri</h3>
+                            <p class="text-[10px] text-purple-400 mt-2 font-bold animate-pulse">Klik Putar <i class="fa-solid fa-rotate"></i></p>
+                        </div>
+                        <div class="flip-card-back" style="background: linear-gradient(135deg, #8b5cf6, #d946ef);">
+                            <i class="fa-solid fa-cube text-white text-xl mb-1 opacity-50"></i>
+                            <h3 class="font-bold text-white text-sm mb-1 border-b border-white/30 pb-1">Bangun Ruang</h3>
+                            <p class="text-[10px] md:text-xs text-purple-100">Menganalisis Luas Permukaan dan Volume pada Tabung, Kerucut & Bola.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Box 3: Koordinat (Right Arc) -->
+                <div class="flip-card-container absolute right-[2%] sm:right-[10%] md:right-[15%] top-[140px] md:top-[160px] w-[110px] sm:w-[130px] md:w-[160px] h-[130px] md:h-[150px] rotate-12 hover:rotate-0 transition-transform duration-300 z-20" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <i class="fa-solid fa-map-location-dot text-emerald-400 text-2xl md:text-3xl mb-2"></i>
+                            <h3 class="font-bold text-slate-200 text-xs md:text-sm">Koordinat</h3>
+                            <p class="text-[10px] text-emerald-400 mt-2 font-bold animate-pulse">Klik Putar <i class="fa-solid fa-rotate"></i></p>
+                        </div>
+                        <div class="flip-card-back" style="background: linear-gradient(135deg, #10b981, #059669);">
+                            <i class="fa-solid fa-map-location-dot text-white text-xl mb-1 opacity-50"></i>
+                            <h3 class="font-bold text-white text-sm mb-1 border-b border-white/30 pb-1">Kartesius</h3>
+                            <p class="text-[10px] md:text-xs text-emerald-100">Menghitung jarak titik, membentuk poligon, dan aplikasi Teorema Pythagoras.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <!-- END ARC LAYOUT -->
+
+            <button onclick="startApp()" class="group relative px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold rounded-2xl text-lg shadow-[0_0_20px_rgba(79,70,229,0.4)] transition-all hover:scale-105 active:scale-95 w-full sm:w-auto mt-2">
+                Mulai Ujian Sekarang
+                <i class="fa-solid fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+            </button>
+        </div>
+
+        <!-- ================= QUIZ SCREEN ================= -->
+        <div id="quiz-screen" class="hidden glass-panel rounded-3xl overflow-hidden flex flex-col md:flex-row shadow-2xl relative">
+            
+            <!-- Left Side: Question Info & Progress -->
+            <div class="w-full md:w-1/3 bg-slate-900/60 p-5 md:p-6 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-700">
+                <div>
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-xs font-semibold tracking-wider text-slate-400 uppercase">Progres Ujian</span>
+                        <span id="question-counter" class="text-xs font-bold text-blue-400 bg-blue-400/10 px-3 py-1 rounded-full">1 / 3</span>
+                    </div>
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-slate-800 rounded-full h-1.5 mb-6 overflow-hidden relative">
+                        <div id="progress-bar" class="bg-gradient-to-r from-blue-400 to-purple-500 h-1.5 rounded-full progress-bar" style="width: 33%"></div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="inline-block p-2.5 rounded-xl bg-slate-800 text-purple-400 mb-3 border border-slate-700" id="topic-icon">
+                            <i class="fa-solid fa-calculator text-xl"></i>
+                        </div>
+                        <h2 id="topic-title" class="text-lg font-bold text-white mb-1 font-title">Sistem Persamaan</h2>
+                        <p id="topic-desc" class="text-sm text-slate-400">Pecahkan masalah menggunakan metode substitusi atau eliminasi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Question & Options -->
+            <div class="w-full md:w-2/3 p-5 md:p-6 relative flex flex-col">
+                
+                <!-- Whiteboard Overlay -->
+                <div id="whiteboard-container" class="hidden absolute inset-0 z-[150] bg-slate-900/80 backdrop-blur-[2px] rounded-b-3xl md:rounded-bl-none md:rounded-r-3xl flex-col">
+                    <!-- Toolbar Coretan -->
+                    <div class="flex justify-between items-center p-3 bg-slate-800/95 border-b border-slate-600 shrink-0 md:rounded-tr-3xl">
+                        <div class="flex gap-3 items-center">
+                            <span class="text-xs text-slate-400 font-bold uppercase tracking-wider ml-2 hidden sm:block">Tinta:</span>
+                            <button onclick="setPenColor('#ffffff', this)" class="color-btn w-6 h-6 rounded-full bg-white border-2 border-white ring-2 ring-blue-500 ring-offset-2 ring-offset-slate-800 shadow-[0_0_10px_rgba(255,255,255,0.5)]"></button>
+                            <button onclick="setPenColor('#ef4444', this)" class="color-btn w-6 h-6 rounded-full bg-red-500 border-2 border-white opacity-60 hover:opacity-100 transition-opacity"></button>
+                            <button onclick="setPenColor('#3b82f6', this)" class="color-btn w-6 h-6 rounded-full bg-blue-500 border-2 border-white opacity-60 hover:opacity-100 transition-opacity"></button>
+                            <button onclick="setPenColor('#a3e635', this)" class="color-btn w-6 h-6 rounded-full bg-lime-500 border-2 border-white opacity-60 hover:opacity-100 transition-opacity"></button>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="clearWhiteboard()" class="px-3 py-1.5 bg-slate-700 hover:bg-red-500/80 text-white rounded-lg text-xs font-bold transition-colors"><i class="fa-solid fa-trash mr-1"></i> Bersihkan</button>
+                            <button onclick="toggleWhiteboard()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-bold transition-colors"><i class="fa-solid fa-xmark mr-1"></i> Tutup Papan</button>
+                        </div>
+                    </div>
+                    <!-- Area Gambar -->
+                    <div class="flex-grow relative overflow-hidden" id="canvas-wrapper">
+                        <canvas id="drawing-board" class="absolute inset-0 cursor-crosshair touch-none"></canvas>
+                    </div>
+                </div>
+
+                <!-- Top bar for Streak -->
+                <div class="flex justify-between items-center mb-4 h-8">
+                    <!-- Streak Badge -->
+                    <div id="streak-badge" class="hidden bg-gradient-to-r from-orange-500 to-red-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg flex items-center">
+                        <i class="fa-solid fa-fire mr-1"></i> <span id="streak-text">2x Streak!</span>
+                    </div>
+                    <!-- Papan Coretan Toggle Button -->
+                    <button onclick="toggleWhiteboard()" class="px-3 py-1.5 bg-blue-600/20 text-blue-400 hover:bg-blue-600 hover:text-white border border-blue-500/30 rounded-lg text-xs font-bold transition-all flex items-center shadow-sm ml-auto z-10">
+                        <i class="fa-solid fa-pen-nib mr-2"></i> Papan Coretan
+                    </button>
+                </div>
+
+                <!-- Question Container -->
+                <div id="question-container" class="mb-4 flex-grow">
+                    <h3 id="question-text" class="text-lg md:text-xl font-semibold leading-relaxed text-slate-100 mb-3">
+                        Memuat pertanyaan...
+                    </h3>
+                    <!-- Image Container -->
+                    <div id="question-image-container" class="hidden w-full bg-slate-800/50 rounded-xl border border-slate-700 p-2 flex items-center justify-center mb-4 shadow-inner max-h-[160px]">
+                        <!-- SVG / Image will be injected here -->
+                    </div>
+                </div>
+
+                <!-- Options -->
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                    <!-- Buttons generated by JS -->
+                </div>
+
+                <!-- Next Button Container -->
+                <div class="flex justify-end border-t border-slate-700/50 pt-4 mt-auto">
+                    <button id="action-btn" onclick="handleAction()" disabled class="px-5 py-2.5 bg-slate-700 text-slate-400 font-bold rounded-xl cursor-not-allowed transition-all flex items-center text-sm">
+                        Pilih Jawaban Dulu <i class="fa-solid fa-hand-pointer ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= FULLSCREEN EXPLANATION MODAL ================= -->
+        <div id="explanation-modal" class="hidden fixed inset-0 z-[200] bg-slate-900/95 backdrop-blur-md flex flex-col items-center justify-center p-4 transition-all duration-300 opacity-0 scale-95">
+            <div class="bg-slate-800/90 border border-slate-600 rounded-2xl p-5 md:p-6 w-full max-w-3xl shadow-[0_0_50px_rgba(0,0,0,0.5)] overflow-hidden relative flex flex-col max-h-[95vh]">
+                <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-3 shrink-0">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-yellow-500/20 border border-yellow-500/50 flex items-center justify-center mr-3 shadow-[0_0_15px_rgba(234,179,8,0.3)]">
+                            <i class="fa-solid fa-lightbulb text-yellow-400 text-lg md:text-xl"></i>
+                        </div>
+                        <h2 class="text-lg md:text-xl font-bold text-white font-title">Pembahasan Cepat & Jelas</h2>
+                    </div>
+                    <button onclick="closeExplanation()" class="w-8 h-8 rounded-full bg-slate-700 hover:bg-red-500 text-slate-300 hover:text-white transition-all flex items-center justify-center">
+                        <i class="fa-solid fa-xmark text-base"></i>
+                    </button>
+                </div>
+                <div id="modal-explanation-text" class="text-slate-200 text-sm md:text-base leading-relaxed font-medium px-1 flex-grow">
+                    <!-- Text goes here -->
+                </div>
+                <div class="mt-4 flex justify-end border-t border-slate-700 pt-3 shrink-0">
+                    <button onclick="closeExplanation()" class="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold rounded-xl shadow-lg transition-transform hover:scale-105 active:scale-95 text-sm flex items-center">
+                        Saya Paham <i class="fa-solid fa-thumbs-up ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= RESULT SCREEN ================= -->
+        <div id="result-screen" class="hidden glass-panel rounded-3xl p-8 md:p-12 text-center relative overflow-hidden">
+            <div class="no-print absolute top-0 left-0 w-32 h-32 bg-blue-500/20 rounded-br-[100px] z-0"></div>
+            <div class="no-print absolute bottom-0 right-0 w-32 h-32 bg-purple-500/20 rounded-tl-[100px] z-0"></div>
+            
+            <div class="relative z-10">
+                <div class="mb-6 hidden md:block" id="print-header-logo">
+                    <i class="fa-solid fa-award text-5xl text-yellow-500 mb-2"></i>
+                </div>
+                
+                <h2 class="text-lg md:text-2xl text-slate-300 mb-1 font-title uppercase tracking-widest">Sertifikat Kelulusan</h2>
+                <h1 class="text-4xl md:text-5xl font-bold mb-2 text-white font-title">Evaluasi Matematika</h1>
+                <p class="text-slate-400 mb-6 mt-4">Sertifikat resmi tanda partisipasi dan pencapaian kompetensi evaluasi.</p>
+                
+                <div class="flex flex-col items-center justify-center mb-8">
+                    <div class="relative w-32 h-32 md:w-40 md:h-40 flex items-center justify-center rounded-full bg-slate-800 border-[6px] md:border-[8px] border-slate-700 shadow-2xl mb-4" id="score-circle">
+                        <span id="final-score" class="text-5xl md:text-6xl font-bold text-white">100</span>
+                    </div>
+                    <h3 id="grade-text" class="text-xl md:text-2xl font-bold text-emerald-400">Luar Biasa! Sempurna.</h3>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 max-w-md mx-auto mb-6">
+                    <div class="bg-slate-800/50 p-3 rounded-2xl border border-slate-700">
+                        <p class="text-slate-400 text-xs uppercase tracking-wider mb-1">Benar</p>
+                        <p id="correct-count" class="text-2xl font-bold text-green-400">3</p>
+                    </div>
+                    <div class="bg-slate-800/50 p-3 rounded-2xl border border-slate-700">
+                        <p class="text-slate-400 text-xs uppercase tracking-wider mb-1">Salah</p>
+                        <p id="wrong-count" class="text-2xl font-bold text-red-400">0</p>
+                    </div>
+                </div>
+
+                <p id="cert-date" class="text-sm text-slate-500 mb-8 font-medium"></p>
+
+                <div class="flex flex-col sm:flex-row justify-center gap-4 no-print">
+                    <button onclick="location.reload()" class="px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-xl transition-colors">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Ulangi Tes
+                    </button>
+                    <button onclick="window.print()" class="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold rounded-xl shadow-lg transition-transform hover:scale-105 active:scale-95">
+                        <i class="fa-solid fa-print mr-2"></i> Cetak Sertifikat PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        const mathQuestions = [
+            {
+                topic: "Sistem Persamaan Linear (SPLDV)",
+                icon: "fa-calculator",
+                desc: "Analisis dan pemecahan masalah variabel.",
+                question: "Harga 3 buah buku tulis dan 2 batang pensil adalah Rp21.000,00. Sedangkan harga 2 buah buku tulis dan 3 batang pensil adalah Rp19.000,00. Berapakah harga yang harus dibayar jika kamu membeli 1 buku tulis dan 1 pensil?",
+                image: null,
+                options: ["Rp7.500,00", "Rp8.000,00", "Rp8.500,00", "Rp9.000,00"],
+                correct: 1, 
+                explanation: `
+                    Misal buku = $b$, pensil = $p$.<br>
+                    Pers(1): $3b + 2p = 21.000$ &nbsp;|&nbsp; Pers(2): $2b + 3p = 19.000$<br>
+                    Kalikan Pers(1)x2 dan Pers(2)x3 lalu eliminasi:<br>
+                    $6b + 4p = 42.000$<br>
+                    $6b + 9p = 57.000$<br>
+                    ---------------------- (-)<br>
+                    $-5p = -15.000 \\implies p = 3.000$ (1 pensil)<br>
+                    Substitusi ke Pers(1): $3b + 2(3000) = 21.000 \\implies 3b = 15.000 \\implies b = 5.000$ (1 buku)<br>
+                    Maka 1 buku + 1 pensil = $5.000 + 3.000 =$ <b>Rp8.000,00</b>.
+                `
+            },
+            {
+                topic: "Koordinat Kartesius",
+                icon: "fa-map-location-dot",
+                desc: "Jarak titik dan geometri pada bidang datar.",
+                question: "Perhatikan letak titik $A(-3, 5)$ dan titik $B(4, -2)$ pada bidang kartesius di bawah ini. Jarak terpendek (garis putus-putus) antara titik A dan titik B adalah...",
+                image: `<svg viewBox="0 0 200 200" class="w-full max-w-[250px] h-auto"><line x1="20" y1="100" x2="180" y2="100" stroke="#64748b" stroke-width="2"/><line x1="100" y1="20" x2="100" y2="180" stroke="#64748b" stroke-width="2"/><circle cx="55" cy="45" r="4" fill="#ef4444"/><text x="25" y="40" fill="#ef4444" font-size="12" font-weight="bold">A(-3,5)</text><circle cx="160" cy="120" r="4" fill="#3b82f6"/><text x="145" y="140" fill="#3b82f6" font-size="12" font-weight="bold">B(4,-2)</text><line x1="55" y1="45" x2="160" y2="120" stroke="#a3e635" stroke-width="2" stroke-dasharray="4,4"/></svg>`,
+                options: ["$7$ satuan", "$7\\sqrt{2}$ satuan", "$14$ satuan", "$98$ satuan"],
+                correct: 1,
+                explanation: `
+                    Gunakan rumus jarak antara dua titik (Teorema Pythagoras):<br>
+                    $d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$<br>
+                    $d = \\sqrt{(4 - (-3))^2 + (-2 - 5)^2}$<br>
+                    $d = \\sqrt{(7)^2 + (-7)^2} = \\sqrt{49 + 49}$<br>
+                    $d = \\sqrt{98} = \\sqrt{49 \\times 2} = $ <b>$7\\sqrt{2}$ satuan</b>.
+                `
+            },
+            {
+                topic: "Bangun Ruang Sisi Lengkung",
+                icon: "fa-cube",
+                desc: "Luas permukaan dan volume bangun 3D.",
+                question: "Sebuah tabung tanpa tutup memiliki jari-jari alas $7\\text{ cm}$ dan tinggi tabung $10\\text{ cm}$ seperti yang diilustrasikan. Berapakah Luas Permukaan tabung tersebut? (Gunakan $\\pi = \\frac{22}{7}$)",
+                image: `<svg viewBox="0 0 200 200" class="w-full max-w-[200px] h-auto"><ellipse cx="100" cy="50" rx="60" ry="20" fill="rgba(56, 189, 248, 0.1)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,4"/><path d="M40 50 v100 a60 20 0 0 0 120 0 v-100" fill="rgba(56, 189, 248, 0.2)" stroke="#38bdf8" stroke-width="3"/><path d="M100 50 v100" stroke="#a855f7" stroke-width="2" stroke-dasharray="5,5"/><line x1="100" y1="150" x2="160" y2="150" stroke="#a3e635" stroke-width="2" stroke-dasharray="5,5"/><text x="115" y="140" fill="#a3e635" font-size="14" font-weight="bold">r = 7</text><text x="65" y="105" fill="#a855f7" font-size="14" font-weight="bold">t = 10</text></svg>`,
+                options: ["$440\\text{ cm}^2$", "$594\\text{ cm}^2$", "$748\\text{ cm}^2$", "$1.540\\text{ cm}^2$"],
+                correct: 1,
+                explanation: `
+                    Kata kunci <b>"tanpa tutup"</b> berarti Luas Permukaannya hanya Luas Alas + Luas Selimut.<br>
+                    $L = (\\pi r^2) + (2 \\pi r t)$<br>
+                    Luas Alas = $\\frac{22}{7} \\times 7^2 = 154\\text{ cm}^2$<br>
+                    Luas Selimut = $2 \\times \\frac{22}{7} \\times 7 \\times 10 = 440\\text{ cm}^2$<br>
+                    Luas Total = $154 + 440 = $ <b>$594\\text{ cm}^2$</b>.
+                `
+            }
+        ];
+
+        let currentQIndex = 0;
+        let score = 0;
+        let answered = false;
+        let selectedOptionIndex = null;
+        let currentStreak = 0;
+
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const loadingScreen = document.getElementById('loading-screen');
+        
+        const qText = document.getElementById('question-text');
+        const qImageContainer = document.getElementById('question-image-container');
+        const optionsContainer = document.getElementById('options-container');
+        const actionBtn = document.getElementById('action-btn');
+        const qCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        
+        const topicTitle = document.getElementById('topic-title');
+        const topicDesc = document.getElementById('topic-desc');
+        const topicIcon = document.getElementById('topic-icon');
+        
+        const explModal = document.getElementById('explanation-modal');
+        const modalExplText = document.getElementById('modal-explanation-text');
+        const streakBadge = document.getElementById('streak-badge');
+        const streakText = document.getElementById('streak-text');
+
+        const wbContainer = document.getElementById('whiteboard-container');
+        const drawingCanvas = document.getElementById('drawing-board');
+        const ctx = drawingCanvas.getContext('2d');
+        const canvasWrapper = document.getElementById('canvas-wrapper');
+        let isDrawing = false;
+        let lastX = 0, lastY = 0;
+        let penColor = '#ffffff';
+
+        window.addEventListener('load', () => {
+            let progress = 0;
+            const barFill = document.getElementById('loading-bar-fill');
+            const pctText = document.getElementById('loading-pct');
+            const loadingMainText = document.getElementById('loading-main-text');
+            
+            const rotatingTexts = [
+                "Selamat Datang di Platform Evaluasi Matematika",
+                "Catatan Belajar Interaktif dari Orlando",
+                "Diwujudkan Bersama Kehebatan AI Gemini",
+                "Menyiapkan Ruang Ujian Virtual...",
+                "Memuat Modul Persamaan & Geometri...",
+                "Sinkronisasi Sistem Selesai..."
+            ];
+            let textIndex = 0;
+            
+            const textInterval = setInterval(() => {
+                loadingMainText.classList.remove('opacity-100');
+                loadingMainText.classList.add('opacity-0');
+                
+                setTimeout(() => {
+                    textIndex = (textIndex + 1) % rotatingTexts.length;
+                    loadingMainText.innerText = rotatingTexts[textIndex];
+                    loadingMainText.classList.remove('opacity-0');
+                    loadingMainText.classList.add('opacity-100');
+                }, 500); 
+            }, 3000); 
+
+            const loadingInterval = setInterval(() => {
+                progress += Math.random() * 1.5; 
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(loadingInterval);
+                    clearInterval(textInterval); 
+                    barFill.style.width = '100%';
+                    pctText.innerText = '100%';
+                    
+                    loadingMainText.classList.remove('opacity-0');
+                    loadingMainText.classList.add('opacity-100');
+                    loadingMainText.innerText = "Siap Dimulai!";
+                    
+                    setTimeout(() => {
+                        loadingScreen.classList.add('fade-exit');
+                        const welcomePanel = document.getElementById('welcome-screen');
+                        welcomePanel.classList.remove('opacity-0');
+                        welcomePanel.classList.add('animate-pop-bounce');
+                        setTimeout(() => { loadingScreen.classList.add('hidden'); }, 500);
+                    }, 1000); 
+                } else {
+                    barFill.style.width = `${progress}%`;
+                    pctText.innerText = `${Math.floor(progress)}%`; 
+                }
+            }, 150); 
+        });
+
+        function startApp() {
+            const today = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('cert-date').innerText = "Diterbitkan pada: " + today.toLocaleDateString('id-ID', options);
+
+            welcomeScreen.classList.add('fade-exit');
+            setTimeout(() => {
+                welcomeScreen.classList.add('hidden');
+                quizScreen.classList.remove('hidden');
+                quizScreen.classList.add('fade-enter');
+                loadQuestion();
+            }, 300);
+        }
+
+        function loadQuestion() {
+            answered = false;
+            selectedOptionIndex = null;
+            const q = mathQuestions[currentQIndex];
+            
+            clearWhiteboard();
+            if(!wbContainer.classList.contains('hidden')){ toggleWhiteboard(); }
+
+            topicTitle.innerText = q.topic;
+            topicDesc.innerText = q.desc;
+            topicIcon.innerHTML = `<i class="fa-solid ${q.icon} text-xl"></i>`;
+            
+            qCounter.innerText = `${currentQIndex + 1} / ${mathQuestions.length}`;
+            progressBar.style.width = `${((currentQIndex + 1) / mathQuestions.length) * 100}%`;
+            
+            qText.innerHTML = q.question;
+            
+            if(q.image) {
+                qImageContainer.innerHTML = q.image;
+                qImageContainer.classList.remove('hidden');
+            } else {
+                qImageContainer.innerHTML = '';
+                qImageContainer.classList.add('hidden');
+            }
+            
+            actionBtn.disabled = true;
+            actionBtn.className = "px-5 py-2.5 bg-slate-700 text-slate-400 font-bold rounded-xl cursor-not-allowed transition-all flex items-center text-sm";
+            actionBtn.innerHTML = `Pilih Jawaban Dulu <i class="fa-solid fa-hand-pointer ml-2"></i>`;
+
+            optionsContainer.innerHTML = '';
+            const labels = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-3 rounded-xl border border-slate-600 bg-slate-800/50 hover:bg-slate-700 text-slate-200 option-btn flex items-center";
+                btn.innerHTML = `
+                    <div class="w-7 h-7 text-sm rounded-lg bg-slate-700 text-slate-300 font-bold flex items-center justify-center mr-3 shrink-0 label-box shadow-sm transition-colors">
+                        ${labels[index]}
+                    </div>
+                    <div class="flex-grow font-medium text-sm md:text-base">${opt}</div>
+                    <div class="w-5 h-5 rounded-full border-2 border-slate-600 flex items-center justify-center shrink-0 status-icon transition-colors"></div>
+                `;
+                btn.onclick = () => selectAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            if (window.MathJax) { MathJax.typesetPromise([qText, optionsContainer]).catch((err) => console.log(err.message)); }
+        }
+
+        // ================= WHITEBOARD LOGIC =================
+        function toggleWhiteboard() {
+            if (wbContainer.classList.contains('hidden')) {
+                wbContainer.classList.remove('hidden');
+                wbContainer.classList.add('flex');
+                resizeCanvas();
+            } else {
+                wbContainer.classList.add('hidden');
+                wbContainer.classList.remove('flex');
+            }
+        }
+        function resizeCanvas() {
+            drawingCanvas.width = canvasWrapper.clientWidth;
+            drawingCanvas.height = canvasWrapper.clientHeight;
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.lineWidth = 3; ctx.strokeStyle = penColor;
+        }
+        function setPenColor(color, btn) {
+            penColor = color; ctx.strokeStyle = penColor;
+            document.querySelectorAll('.color-btn').forEach(b => {
+                b.classList.remove('ring-2', 'ring-blue-500', 'ring-offset-2', 'ring-offset-slate-800');
+                b.style.boxShadow = 'none'; b.classList.add('opacity-60');
+            });
+            if(btn) {
+                btn.classList.remove('opacity-60');
+                btn.classList.add('ring-2', 'ring-blue-500', 'ring-offset-2', 'ring-offset-slate-800');
+                btn.style.boxShadow = `0 0 10px ${color}80`;
+            }
+        }
+        function clearWhiteboard() { ctx.clearRect(0, 0, drawingCanvas.width, drawingCanvas.height); }
+        function getCanvasCoords(e) {
+            const rect = drawingCanvas.getBoundingClientRect();
+            if (e.touches && e.touches.length > 0) {
+                return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+            }
+            return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }
+        function startDrawing(e) { e.preventDefault(); isDrawing = true; const coords = getCanvasCoords(e); lastX = coords.x; lastY = coords.y; drawStroke(e); }
+        function stopDrawing() { isDrawing = false; ctx.beginPath(); }
+        function drawStroke(e) {
+            if (!isDrawing) return; e.preventDefault();
+            const coords = getCanvasCoords(e);
+            ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(coords.x, coords.y); ctx.stroke();
+            lastX = coords.x; lastY = coords.y;
+        }
+        drawingCanvas.addEventListener('mousedown', startDrawing); drawingCanvas.addEventListener('mousemove', drawStroke);
+        drawingCanvas.addEventListener('mouseup', stopDrawing); drawingCanvas.addEventListener('mouseleave', stopDrawing);
+        drawingCanvas.addEventListener('touchstart', startDrawing, {passive: false}); drawingCanvas.addEventListener('touchmove', drawStroke, {passive: false});
+        drawingCanvas.addEventListener('touchend', stopDrawing); drawingCanvas.addEventListener('touchcancel', stopDrawing);
+        window.addEventListener('resize', () => { if (!wbContainer.classList.contains('hidden')) resizeCanvas(); });
+        // ====================================================
+
+        function handleStreak(isCorrect) {
+            streakBadge.classList.remove('streak-pop');
+            void streakBadge.offsetWidth; 
+            if (isCorrect) {
+                currentStreak++;
+                if (currentStreak >= 2) {
+                    streakText.innerText = `${currentStreak}x Streak! 🔥`;
+                    streakBadge.classList.remove('hidden');
+                    streakBadge.classList.add('streak-pop');
+                }
+            } else { currentStreak = 0; streakBadge.classList.add('hidden'); }
+        }
+
+        function selectAnswer(index, btn) {
+            if (answered) return; 
+            selectedOptionIndex = index;
+            const allBtns = optionsContainer.children;
+            for (let i = 0; i < allBtns.length; i++) {
+                allBtns[i].classList.remove('selected-option');
+                const labelBox = allBtns[i].querySelector('.label-box');
+                labelBox.classList.replace('bg-blue-600', 'bg-slate-700');
+                labelBox.classList.replace('text-white', 'text-slate-300');
+            }
+            btn.classList.add('selected-option');
+            const labelBox = btn.querySelector('.label-box');
+            labelBox.classList.replace('bg-slate-700', 'bg-blue-600');
+            labelBox.classList.replace('text-slate-300', 'text-white');
+            
+            actionBtn.disabled = false;
+            actionBtn.innerHTML = 'Konfirmasi Jawaban <i class="fa-solid fa-circle-check ml-2"></i>';
+            actionBtn.className = "px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold rounded-xl shadow-[0_0_15px_rgba(16,185,129,0.4)] transition-all hover:scale-105 active:scale-95 flex items-center text-sm";
+        }
+        
+        function confirmAnswer() {
+            answered = true;
+            const q = mathQuestions[currentQIndex];
+            const allBtns = optionsContainer.children;
+            const isCorrect = (selectedOptionIndex === q.correct);
+            
+            if (isCorrect) score++;
+            handleStreak(isCorrect);
+            
+            for (let i = 0; i < allBtns.length; i++) {
+                const btn = allBtns[i];
+                btn.disabled = true; 
+                btn.classList.remove('hover:bg-slate-700', 'option-btn', 'selected-option');
+                const statusIcon = btn.querySelector('.status-icon');
+                const labelBox = btn.querySelector('.label-box');
+
+                if (i === q.correct) {
+                    btn.classList.add('correct-answer');
+                    statusIcon.innerHTML = `<i class="fa-solid fa-check text-[10px]"></i>`;
+                    statusIcon.classList.replace('border-slate-600', 'border-white');
+                    statusIcon.classList.add('bg-green-500', 'shadow-[0_0_10px_#22c55e]');
+                    labelBox.className = "w-7 h-7 text-sm rounded-lg font-bold flex items-center justify-center mr-3 shrink-0 label-box shadow-sm transition-colors bg-green-600 text-white";
+                } else if (i === selectedOptionIndex && !isCorrect) {
+                    btn.classList.add('wrong-answer');
+                    statusIcon.innerHTML = `<i class="fa-solid fa-xmark text-[10px]"></i>`;
+                    statusIcon.classList.replace('border-slate-600', 'border-white');
+                    statusIcon.classList.add('bg-red-500');
+                    labelBox.className = "w-7 h-7 text-sm rounded-lg font-bold flex items-center justify-center mr-3 shrink-0 label-box shadow-sm transition-colors bg-red-600 text-white";
+                } else { btn.style.opacity = '0.4'; }
+            }
+
+            modalExplText.innerHTML = q.explanation;
+            explModal.classList.remove('hidden');
+            setTimeout(() => {
+                explModal.classList.remove('opacity-0', 'scale-95');
+                explModal.classList.add('opacity-100', 'scale-100');
+            }, 10);
+
+            if (window.MathJax) { MathJax.typesetPromise([modalExplText]).catch((err) => console.log(err.message)); }
+            
+            if(currentQIndex === mathQuestions.length - 1) {
+                 actionBtn.innerHTML = `Lihat Hasil Tes <i class="fa-solid fa-flag-checkered ml-2"></i>`;
+                 actionBtn.className = "px-5 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold rounded-xl shadow-[0_0_15px_rgba(79,70,229,0.4)] transition-all hover:scale-105 active:scale-95 flex items-center text-sm";
+            } else {
+                 actionBtn.innerHTML = `Pertanyaan Selanjutnya <i class="fa-solid fa-chevron-right ml-2"></i>`;
+                 actionBtn.className = "px-5 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold rounded-xl shadow-[0_0_15px_rgba(79,70,229,0.4)] transition-all hover:scale-105 active:scale-95 flex items-center text-sm";
+            }
+        }
+
+        function closeExplanation() {
+            explModal.classList.remove('opacity-100', 'scale-100');
+            explModal.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => { explModal.classList.add('hidden'); }, 300);
+        }
+
+        function handleAction() {
+            if (!answered) {
+                confirmAnswer();
+            } else {
+                if (currentQIndex < mathQuestions.length - 1) {
+                    currentQIndex++;
+                    const rightSide = document.getElementById('question-container').parentElement;
+                    rightSide.classList.add('fade-exit');
+                    setTimeout(() => {
+                        loadQuestion();
+                        rightSide.classList.remove('fade-exit');
+                        rightSide.classList.add('fade-enter');
+                        setTimeout(() => rightSide.classList.remove('fade-enter'), 500);
+                    }, 500);
+                } else { showResults(); }
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('fade-exit');
+            setTimeout(() => {
+                quizScreen.classList.add('hidden');
+                resultScreen.classList.remove('hidden');
+                resultScreen.classList.add('fade-enter');
+                
+                const finalScore = Math.round((score / mathQuestions.length) * 100);
+                let currentDisp = 0;
+                const scoreEl = document.getElementById('final-score');
+                const interval = setInterval(() => {
+                    if (currentDisp >= finalScore) {
+                        clearInterval(interval); scoreEl.innerText = finalScore; triggerConfetti(finalScore);
+                    } else { currentDisp += 2; scoreEl.innerText = currentDisp; }
+                }, 20);
+
+                document.getElementById('correct-count').innerText = score;
+                document.getElementById('wrong-count').innerText = mathQuestions.length - score;
+
+                const gradeText = document.getElementById('grade-text');
+                const scoreCircle = document.getElementById('score-circle');
+                
+                if (finalScore === 100) {
+                    gradeText.innerText = "Luar Biasa! Sempurna.";
+                    gradeText.className = "text-xl md:text-2xl font-bold text-yellow-400";
+                    scoreCircle.style.borderColor = "#facc15";
+                } else if (finalScore >= 80) {
+                    gradeText.innerText = "Sangat Bagus! Membanggakan.";
+                    gradeText.className = "text-xl md:text-2xl font-bold text-emerald-400";
+                    scoreCircle.style.borderColor = "#34d399";
+                } else if (finalScore >= 60) {
+                    gradeText.innerText = "Cukup Baik. Terus Berlatih!";
+                    gradeText.className = "text-xl md:text-2xl font-bold text-blue-400";
+                    scoreCircle.style.borderColor = "#60a5fa";
+                } else {
+                    gradeText.innerText = "Perlu Belajar Lebih Giat Lagi.";
+                    gradeText.className = "text-xl md:text-2xl font-bold text-red-400";
+                    scoreCircle.style.borderColor = "#f87171";
+                }
+            }, 500);
+        }
+
+        function triggerConfetti(finalScore) {
+            if (finalScore >= 60) {
+                const duration = 3 * 1000;
+                const animationEnd = Date.now() + duration;
+                const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
+                function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+                const interval = setInterval(function() {
+                    const timeLeft = animationEnd - Date.now();
+                    if (timeLeft <= 0) return clearInterval(interval);
+                    const particleCount = 50 * (timeLeft / duration);
+                    confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                    confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+                }, 250);
+            }
+        }
+    </script>
+</body>
+</html>
